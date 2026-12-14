@@ -1,8 +1,15 @@
 ﻿#pragma once
 
-#include "GameTypes.h"
+#include "GameSession.h"
+#include <filesystem>
+#include <optional>
 
-// Сохранение и загрузка игры.
 class SaveManager {
 public:
+    static bool Save(const GameSession& game,
+        const std::filesystem::path& path = "savegame.txt");
+
+    //std::optional<T> — тип, который может содержать одно значение типа T или быть пустым
+    static std::optional<GameSessionData> Load(
+        const std::filesystem::path& path = "savegame.txt");
 };

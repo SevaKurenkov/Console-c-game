@@ -1,6 +1,10 @@
 ﻿#pragma once
 
 #include <string>
+#include "TopScores.h"
+
+//Это предварительное объявление. Оно сообщает компилятору, что класс GameSession существует
+class GameSession;
 
 // Главное меню игры Chomp.
 // Показывает название игры и четыре кнопки.
@@ -10,6 +14,15 @@ public:
     void Run();
 
 private:
+    void LoadGame();
+
+    //PlayGame(...) принимает уже готовую партию и запускает MatchLoop
+    void PlayGame(GameSession& game,
+        const std::string& firstPlayer,
+        const std::string& secondPlayer);
+
+    TopScores m_topScores;
+
     // Рисует большое название игры CHOMP.
     void ShowTitle() const;
 
@@ -21,10 +34,7 @@ private:
     bool AskName(const std::string& prompt, std::string& name) const;
 
     // Кнопка "Новая игра": создаёт и запускает новую партию.
-    void NewGame() const;
-
-    // Кнопка "Загрузить игру": показывает список сохранений.
-    void LoadGame() const;
+    void NewGame();
 
     // Кнопка "Правила": показывает правила игры Chomp.
     void ShowRules() const;

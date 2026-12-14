@@ -5,6 +5,7 @@
 #include "GameSession.h"
 #include "GameView.h"
 #include "MatchLoop.h"
+#include "SaveManager.h"
 
 #include <iostream>
 
@@ -32,7 +33,22 @@ void MainMenu::Run() {
             LoadGame(); // загрузить игру
         } else if (choice == "3") {
             ShowRules(); // правила
-        } else if (choice == "4") {
+        }
+        else if (choice == "4") {
+            ClearScreen();
+            ShowTitle();
+            SetColor(Yellow);
+            std::cout << R"(█     █████  ███  ████  █████ ████  ████   ███   ███  ████  ████
+█     █     █   █ █   █ █     █   █ █   █ █   █ █   █ █   █ █   █
+█     ████  █████ █   █ ████  ████  ████  █   █ █████ ████  █   █
+█     █     █   █ █   █ █     █ █   █   █ █   █ █   █ █ █   █   █
+█████ █████ █   █ ████  █████ █  ██ ████   ███  █   █ █  ██ ████)";
+            ResetColor();
+            std::cout << "\n\n";
+            m_topScores.Show();
+            std::cout << "\n  0. Назад\n";
+            WaitBack();
+        } else if (choice == "5") {
             running = false; // выход из игры
         } else {
             SetColor(Red);
@@ -61,7 +77,8 @@ void MainMenu::ShowButtons() const {
     std::cout << "  1. Новая игра\n";
     std::cout << "  2. Загрузить игру\n";
     std::cout << "  3. Правила\n";
-    std::cout << "  4. Выход\n\n";
+    std::cout << "  4. Лидерборд\n";
+    std::cout << "  5. Выход\n\n";
 }
 
 // Чтение имени игрока с возможностью вернуться назад.
@@ -88,7 +105,7 @@ bool MainMenu::AskName(const std::string& prompt, std::string& name) const {
 }
 
 // Новая игра: спрашиваем имена и запускаем партию.
-void MainMenu::NewGame() const {
+void MainMenu::NewGame() {
     ClearScreen();
     ShowTitle();
 
@@ -109,27 +126,7 @@ void MainMenu::NewGame() const {
 
     // Создаём новую партию.
     GameSession game(firstPlayer, secondPlayer);
-    GameView view;
-    MatchLoop loop(view);
-
-    // Запускаем партию. Q во время игры возвращает в меню.
-    loop.Run(game);
-
-    std::cout << "\nНажмите Enter, чтобы вернуться в меню...";
-    WaitForEnter();
-}
-
-// Загрузить игру. Файлов сохранений пока нет.
-void MainMenu::LoadGame() const {
-    ClearScreen();
-    ShowTitle();
-
-    std::cout << "Загрузить игру\n\n";
-    std::cout << "Сохранений пока нет.\n";
-    std::cout << "Когда появятся файлы сохранений, они будут показаны здесь.\n\n";
-    std::cout << "  0. Назад\n";
-
-    WaitBack();
+    PlayGame(game, firstPlayer, secondPlayer);
 }
 
 // Правила игры Chomp.
@@ -171,4 +168,47 @@ void MainMenu::WaitBack() const {
         std::cout << "Нажмите 0, чтобы вернуться в меню.\n";
         ResetColor();
     }
+}
+
+
+void MainMenu::LoadGame() {
+    const auto data = SaveManager::Load();
+    if (!data) {
+        ClearScreen();
+        ShowTitle();
+        std::cout << "Не удалось загрузить сохранение.\n\n  0. Назад\n";
+        WaitBack();
+        return;
+    }
+
+    GameSession game(*data);
+    PlayGame(game, data->firstPlayer, data->secondPlayer);
+}
+
+void MainMenu::PlayGame(GameSession& game, const std::string& firstPlayer,
+    const std::string& secondPlayer) {
+    GameView view;
+    MatchLoop loop(view);
+
+    // Запускаем партию. Q во время игры возвращает в меню.
+    if (loop.Run(game)) {
+        //блок записи результатов партии
+        //loop.Run(game) возвращает true при завершённой партии. При выходе через Q блок пропускается
+        const std::string winner = game.WinnerName();
+        //Если победил первый игрок, проиграл второй, и наоборот
+        const std::string& loser =
+            winner == firstPlayer ? secondPlayer : firstPlayer;
+
+        //Пересчитываем рейтинг обоих игроков, потом сохраняем таблицу в файл
+        if (!m_topScores.ApplyMatchResult(winner, loser)) {
+            view.Message("Для обновления рейтинга нужны разные имена игроков.");
+        }
+        else if (!m_topScores.SaveToFile()) {
+            view.Error("Не удалось сохранить рейтинг.");
+        }
+    }
+
+    //Ждём Enter, чтобы игроки успели прочитать результат или сообщение о сохранении
+    std::cout << "\nНажмите Enter, чтобы вернуться в меню...";
+    WaitForEnter();
 }

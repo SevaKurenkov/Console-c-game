@@ -1,5 +1,21 @@
 ﻿#include "GameSession.h"
 
+
+//Это делегирующий конструктор.
+// Он принимает данные сохранения и сначала вызывает другой конструктор того же класса GameSession
+// — тот, который принимает два имени и размеры доски. Оба конструктора работают с одним объектом
+GameSession::GameSession(const GameSessionData& data)
+    : GameSession(data.firstPlayer, data.secondPlayer,
+        data.board.rows, data.board.cols) {
+    m_board.FromData(data.board);
+    m_moveCount = data.moveCount;
+    m_currentPlayer = m_moveCount % 2;
+}
+
+GameSessionData GameSession::ToData() const {
+    return { m_board.ToData(), m_players[0], m_players[1], m_moveCount };
+}
+
 GameSession::GameSession(std::string firstPlayer, std::string secondPlayer,
                          int rows, int cols)
     : m_board(rows, cols), m_currentPlayer(0), m_moveCount(0),

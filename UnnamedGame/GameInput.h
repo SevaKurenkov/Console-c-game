@@ -8,7 +8,8 @@
 enum InputCommand {
     Move,
     Exit,
-    Invalid
+    Invalid,
+    Save
 };
 
 // Результат разбора ввода

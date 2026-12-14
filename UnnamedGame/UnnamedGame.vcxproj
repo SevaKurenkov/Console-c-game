@@ -132,7 +132,6 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="ConsoleStyle.cpp" />
-    <ClCompile Include="GameApplication.cpp" />
     <ClCompile Include="GameBoard.cpp" />
     <ClCompile Include="GameInput.cpp" />
     <ClCompile Include="GameSession.cpp" />
