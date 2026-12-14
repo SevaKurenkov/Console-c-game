@@ -4,6 +4,14 @@
 
 #include <string>
 
+//Структура сейва партии
+struct GameSessionData {
+    BoardData board;
+    std::string firstPlayer;
+    std::string secondPlayer;
+    int moveCount;
+};
+
 // Состояние партии
 enum GameStatus {
     InProgress,
@@ -14,6 +22,11 @@ enum GameStatus {
 // Одна партия Chomp: игроки, ходы и победитель
 class GameSession {
 public:
+    //Запрет на неявное приведение
+    explicit GameSession(const GameSessionData& data);
+
+    GameSessionData ToData() const;
+
     GameSession(std::string firstPlayer, std::string secondPlayer,
                 int rows = BoardRows, int cols = BoardCols);
 

@@ -11,6 +11,11 @@ InputResult ReadCommand() {
         return result;
     }
 
+    if (line == "S") {
+        result.command = Save;
+        return result;
+    }
+
     for (char& character : line) {//foreach character in line, & - ссылка тк надо менять(иначе изменится копия)
         if (character >= 'a' && character <= 'z') {
             character = static_cast<char>(character - 'a' + 'A'); //явное приведение
