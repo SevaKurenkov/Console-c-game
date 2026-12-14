@@ -52,7 +52,7 @@ void MainMenu::Run() {
             running = false; // выход из игры
         } else {
             SetColor(Red);
-            std::cout << "Неверный пункт. Введите число от 1 до 4.\n";
+            std::cout << "Неверный пункт. Введите число от 1 до 5.\n";
             ResetColor();
             std::cout << "Нажмите Enter, чтобы продолжить...";
             WaitForEnter();
