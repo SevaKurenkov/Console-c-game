@@ -3,7 +3,7 @@
 #include <windows.h> // — это подключение главного заголовочного файла Windows API (WinAPI), который открывает программе прямой доступ к системным функциям операционной системы Windows
 
 #include "ConsoleStyle.h"
-
+#include <cstdlib>
 #include <iostream>
 
 // Включает UTF-8 и ANSI-цвета
@@ -41,5 +41,5 @@ void ResetColor() {
 
 // Очищает экран
 void ClearScreen() {
-    std::cout << "\x1b[2J\x1b[H";
+    std::system("cls");
 }
